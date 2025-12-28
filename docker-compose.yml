@@ -1,0 +1,90 @@
+services:
+# BEGIN luxdem_front
+  luxdem_front:
+    image: luxdem_front:latest
+    restart: always
+    container_name: luxdem_front
+    command: gunicorn app.dash_app:server --workers 4 --worker-class gevent  --bind 0.0.0.0:80
+    environment:
+      TZ: Europe/Paris
+    volumes:
+      - ./data:/app/data
+      - ./app:/app/app
+    env_file:
+      - ./.env
+    labels:
+      # Enable Traefik for this specific "backend" service
+      - traefik.enable=true
+      # Define the port inside of the Docker service to use
+      - traefik.http.services.luxdem-front.loadbalancer.server.port=80
+      # Make Traefik use this domain in HTTP
+      - traefik.http.routers.luxdem-front-http.entrypoints=http
+      - traefik.http.routers.luxdem-front-http.rule=Host(`${dash_url}`)
+      # Use the traefik-network network (declared below)
+      - traefik.docker.network=traefik-network
+      # Make Traefik use this domain in HTTPS
+      - traefik.http.routers.luxdem-front-https.entrypoints=https
+      - traefik.http.routers.luxdem-front-https.rule=Host(`${dash_url}`)
+      - traefik.http.routers.luxdem-front-https.tls=true
+      # Use the "le" (Let's Encrypt) resolver
+      - traefik.http.routers.luxdem-front-https.tls.certresolver=le
+      # https-redirect middleware to redirect HTTP to HTTPS
+      - traefik.http.middlewares.https-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.https-redirect.redirectscheme.permanent=true
+      # Middleware to redirect HTTP to HTTPS
+      - traefik.http.routers.luxdem-front-http.middlewares=https-redirect
+      - traefik.http.routers.luxdem-front-https.middlewares=secured
+    networks:
+      - app-network
+      # Use the public network created to be shared between Traefik and
+      # any other service that needs to be publicly available with HTTPS
+      - traefik-network
+# END luxdem_front
+# BEGIN luxdem_front_backend
+  luxdem_back:
+    image: luxdem_back:latest
+    restart: always
+    container_name: luxdem_back
+    command: gunicorn app.app:app --workers 4 --worker-class gevent  --bind 0.0.0.0:80
+    environment:
+      TZ: Europe/Paris
+    labels:
+      # Enable Traefik for this specific "backend" service
+      - traefik.enable=true
+      # Define the port inside of the Docker service to use
+      - traefik.http.services.luxdem-back.loadbalancer.server.port=80
+      # Make Traefik use this domain in HTTP
+      - traefik.http.routers.luxdem-back-http.entrypoints=http
+      - traefik.http.routers.luxdem-back-http.rule=Host(`${fastapi_url}`)
+      # Use the traefik-network network (declared below)
+      - traefik.docker.network=traefik-network
+      # Make Traefik use this domain in HTTPS
+      - traefik.http.routers.luxdem-back-https.entrypoints=https
+      - traefik.http.routers.luxdem-back-https.rule=Host(`${fastapi_url}`)
+      - traefik.http.routers.luxdem-back-https.tls=true
+      # Use the "le" (Let's Encrypt) resolver
+      - traefik.http.routers.luxdem-back-https.tls.certresolver=le
+      # https-redirect middleware to redirect HTTP to HTTPS
+      - traefik.http.middlewares.https-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.https-redirect.redirectscheme.permanent=true
+      # Middleware to redirect HTTP to HTTPS
+      - traefik.http.routers.luxdem-back-http.middlewares=https-redirect
+      - traefik.http.routers.luxdem-back-https.middlewares=secured
+    volumes:
+      - ./data:/app/data
+      - ./app:/app/app
+    env_file:
+      - ./.env
+    networks:
+      - app-network
+      # Use the public network created to be shared between Traefik and
+      # any other service that needs to be publicly available with HTTPS
+      - traefik-network
+# END luxdem_back
+# NETWORKS
+networks:
+  app-network:
+   name: app-network
+   external: true
+  traefik-network:
+    external: true
