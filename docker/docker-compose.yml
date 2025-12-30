@@ -1,7 +1,7 @@
 services:
 # BEGIN luxdem_front
   luxdem_front:
-    image: luxdem_front:latest
+    image: luxdem:latest
     restart: always
     container_name: luxdem_front
     command: gunicorn app.dash_app:server --workers 4 --worker-class gevent  --bind 0.0.0.0:80
@@ -42,7 +42,7 @@ services:
 # END luxdem_front
 # BEGIN luxdem_front_backend
   luxdem_back:
-    image: luxdem_back:latest
+    image: luxdem:latest
     restart: always
     container_name: luxdem_back
     command: gunicorn app.app:app --workers 4 --worker-class gevent  --bind 0.0.0.0:80

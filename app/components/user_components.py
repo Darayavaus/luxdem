@@ -25,7 +25,7 @@ from sqlmodel import Session
 from app.constants import COLORS_ID
 from app.constants import PASSWORD_LENGTH
 from app.constants import PWD_CHAR_CHOICES
-from app.db_model import AppUser
+from ecodev_core import AppUser
 from app.methodo import send_credentials
 
 

@@ -14,8 +14,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security.oauth2 import OAuth2PasswordRequestForm
 from sqladmin import Admin
 
-from app.admin import ProductAdmin
-
 
 app = FastAPI()
 app.add_middleware(
@@ -26,14 +24,6 @@ app.add_middleware(
     allow_headers=['*'],
 )
 
-# ADMIN GUIDANCE #
-
-# The line below is only necessary if wanting to provide POs with an admin view on the DB
-# If not the case, remove it alongside its imports (e.g. sqladmin).
-
-# ADMIN #
-admin = Admin(app, engine, authentication_backend=JwtAuth(secret_key=AUTH.secret_key))
-admin.add_view(ProductAdmin)
 # ROUTE GUIDANCE #
 
 # Add API App routes below via:
