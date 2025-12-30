@@ -4,8 +4,7 @@ Module implementating the sending (by email) of new user credentials
 from ecodev_core import send_email
 
 from app.constants import APP_NAME
-from app.db_model import AppUser
-from app.domain_model import ProductType
+from ecodev_core import AppUser
 
 
 def send_credentials(email: str, user: AppUser, password: str) -> None:
@@ -16,7 +15,6 @@ def send_credentials(email: str, user: AppUser, password: str) -> None:
     body = f"""
     <body><p>
     You have received new credentials for {APP_NAME}!
-    Remember, best product type is {ProductType.FOOD.name}.
     <br>
     <br>
     Your username: {user.user}<br>

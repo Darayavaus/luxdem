@@ -1,6 +1,7 @@
 """
 Module creating the app_template tool dash app
 """
+from app.db_model.insertors.import_draft_laws import import_draft_laws
 import dash
 from dash import callback
 from dash import Dash
@@ -15,7 +16,6 @@ from ecodev_core import engine
 from ecodev_core import logger_get
 from ecodev_core import Permission
 from ecodev_core import safe_get_user
-from ecodev_core import upsert_app_users
 from ecodev_front import dash_base_layout
 from ecodev_front import FOOTER_ID
 from ecodev_front import HEADER_ID
@@ -65,10 +65,9 @@ def init_dash_app() -> Dash:
     Initialize the dash application, running all what need to be run before startup.
     """
     log.info('Initializing dash app')
-    create_db_and_tables(db_model.AppUser)
-    if (file_path := DATA_DIR / 'users.json').exists():
-        with Session(engine) as session:
-            upsert_app_users(file_path, session)
+    create_db_and_tables(db_model.tables.Commitment)
+    log.info("inserting data")
+    import_draft_laws()
     return Dash(
         __name__, use_pages=True, assets_folder=ASSETS_DIR, server=Flask(__name__)
     )
