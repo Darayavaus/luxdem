@@ -10,6 +10,7 @@ from ecodev_core import AppUser
 from app.db_model.tables.draft_law import DraftLaw
 from app.db_model.tables.commitment import Commitment
 from app.db_model.tables.law_commitment_link import DraftLawCommitmentLink
+from app.db_model.tables.permits import Permit
 
-__all__ = ["AppUser","DraftLaw", "Commitment", "DraftLawCommitmentLink"]
+__all__ = ["AppUser","DraftLaw", "Commitment", "DraftLawCommitmentLink", "Permit"]
 

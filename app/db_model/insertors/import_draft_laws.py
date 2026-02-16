@@ -26,7 +26,7 @@ def import_draft_laws():
                 law_authors=row['law_authors']
             )
             session.add(draft_law)
-            session.commit()
+        session.commit()
         print(f"✅ Imported {len(df)} rows successfully")
 
 def convertdate(date_str: str) -> datetime.date:

@@ -1,7 +1,6 @@
 """
 Module creating the app_template tool dash app
 """
-from app.db_model.insertors.import_draft_laws import import_draft_laws
 import dash
 from dash import callback
 from dash import Dash
@@ -38,6 +37,9 @@ from app.constants import ASSETS_DIR
 from app.constants import DATA_DIR
 from app.pages import navbar
 from app.pages import navbar_login_header
+from app.db_model.insertors import import_draft_laws
+from app.db_model.insertors import import_permits
+
 
 log = logger_get(__name__)
 
@@ -67,7 +69,8 @@ def init_dash_app() -> Dash:
     log.info('Initializing dash app')
     create_db_and_tables(db_model.tables.Commitment)
     log.info("inserting data")
-    import_draft_laws()
+    #import_draft_laws()
+    #import_permits()
     return Dash(
         __name__, use_pages=True, assets_folder=ASSETS_DIR, server=Flask(__name__)
     )

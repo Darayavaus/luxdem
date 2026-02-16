@@ -30,4 +30,4 @@ def get_map():
     return fig
 
 
-MAP_GRAPH = dcc.Graph(figure=get_map(), className='graph', id=MAP, style={'padding-top': '10px'})
+MAP_GRAPH = dcc.Graph(className='graph', id=MAP, style={'padding-top': '10px'})
